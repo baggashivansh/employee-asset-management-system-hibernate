@@ -1,0 +1,397 @@
+# Employee Asset Management System - Viva Explanation
+
+## 30 Second Project Summary
+
+Ye Hibernate based Employee Asset Management System hai jisme Employee aur Asset entities create ki gayi hain.
+
+Employee aur Asset ke beech OneToMany aur ManyToOne relationship implement ki gayi hai.
+
+Hibernate SessionFactory aur Session ka use karke CRUD operations perform kiye gaye hain.
+
+Transactions use karke database consistency maintain ki gayi hai.
+
+HQL use karke employees fetch aur count kiye gaye hain.
+
+Employee delete karne par associated assets bhi automatically delete ho jate hain using CascadeType.ALL.
+
+
+## Project Overview
+
+Ye project ek Hibernate based console application hai jiska purpose employees aur unke assigned
+ company assets ko manage karna hai.
+
+Real companies employees ko Laptop, Mobile, Monitor, Keyboard jaise assets assign karti hain.
+ Agar employees aur assets ko manually track kiya jaye to data management difficult ho jata hai.
+
+Is problem ko solve karne ke liye maine Hibernate ORM use karke Employee Asset Management System develop kiya.
+
+Hibernate use karne se Java objects automatically database tables se map ho jate hain aur
+ mujhe manually SQL queries likhne ki zarurat kam padti hai.
+
+---
+
+## Project Flow
+
+Project ka complete flow bahut simple hai.
+
+Sabse pehle Employee create hota hai.
+
+Uske baad employee ko one or more assets assign kiye jate hain.
+
+Phir employee aur asset details ko read kiya ja sakta hai.
+
+Agar koi information change ho to update operation perform kiya jata hai.
+
+Agar employee ya asset ki zarurat na ho to delete operation perform kiya jata hai.
+
+Finally HQL queries use karke data fetch aur count kiya jata hai.
+
+Flow:
+
+Create Employee
+
+↓
+
+Assign Asset
+
+↓
+
+Read Employee Details
+
+↓
+
+Update Employee / Asset
+
+↓
+
+Delete Asset
+
+↓
+
+Delete Employee
+
+↓
+
+Run HQL Queries
+
+---
+
+### entity
+
+Entity package me Employee aur Asset classes rakhi gayi hain.
+Ye classes database tables ko represent karti hain. Hibernate inhi classes ki help se
+Java objects ko database tables ke saath map karta hai.
+
+### dao
+
+DAO package database operations perform karta hai. Isme save,
+ fetch, update aur delete jaise CRUD operations likhe gaye hain.
+  Database se direct interaction isi layer ke through hota hai.
+
+### util
+
+Util package me HibernateUtil class hai. Iska kaam Hibernate configuration load
+karna aur SessionFactory create karna hai. SessionFactory poori application me ek
+ hi baar create hoti hai aur baar baar reuse hoti hai.
+
+### validation
+
+Validation package data ko validate karne ke liye use kiya gaya hai.
+Isme check kiya jata hai ki employee name, department, asset name aur asset type empty
+ na ho taaki invalid data database me save na ho.
+
+### main
+
+Main package me saare demo classes hain jo assignment ke features ko run karti hain.
+ Yahin se Create, Read, Update, Delete aur HQL operations execute kiye jate hain.
+
+### App
+
+App project ka launcher hai. Iska kaam alag alag demo classes ko run karna hai taaki poore
+project ka flow ek jagah se execute ho sake.
+
+### Overall Flow
+
+User pehle Main package se operation run karta hai. Validation data check karti hai,
+DAO database operation perform karta hai, HibernateUtil Session provide karta hai aur
+ Entity classes database tables ke saath mapping maintain karti hain. Is tarah poora Employee
+ Asset Management System ka flow complete hota hai.
+
+
+## Employee Entity
+
+Employee class employees table ko represent karti hai.
+
+Is class me employee ki basic information store hoti hai jaise employeeId, employeeName,
+email, department aur joiningDate.
+
+Maine Employee ko parent entity banaya hai kyunki ek employee ke paas multiple assets ho sakte hain.
+
+Example:
+
+Employee = Shivansh
+
+Assets = Laptop, Mobile, Monitor
+
+Isi reason ki wajah se Employee entity me OneToMany relationship use ki gayi hai.
+
+---
+
+## Asset Entity
+
+Asset class assets table ko represent karti hai.
+
+Is class me assetId, assetName, assetType aur purchaseDate store kiya jata hai.
+
+Har asset sirf ek employee ko belong karta hai.
+
+Example:
+
+Laptop sirf ek employee ko assign hoga.
+
+Isi wajah se Asset entity me ManyToOne relationship use ki gayi hai.
+
+Asset child entity hai aur Employee parent entity hai.
+
+---
+
+## Why OneToMany and ManyToOne?
+
+Business requirement ye thi ki ek employee ke multiple assets ho sakte hain.
+
+Lekin ek asset ek time par sirf ek employee ko belong karega.
+
+Isliye Employee side par OneToMany aur Asset side par ManyToOne relationship implement ki gayi.
+
+Ye relationship database ko real world scenario ke saath match karti hai.
+
+---
+
+## HibernateUtil
+
+HibernateUtil class project ka backbone hai.
+
+Iska kaam Hibernate configuration load karna aur SessionFactory create karna hai.
+
+SessionFactory create karna expensive operation hota hai.
+
+Agar har CRUD operation ke liye SessionFactory create karenge to application slow ho jayegi.
+
+Isliye maine SessionFactory sirf ek baar create ki aur poori application me reuse kiya.
+
+---
+
+## DAO Layer
+
+DAO ka full form Data Access Object hai.
+
+DAO layer ka kaam database se interact karna hota hai.
+
+Business logic aur database logic ko separate rakhne ke liye DAO pattern use kiya gaya.
+
+EmployeeDAO aur AssetDAO interfaces contracts define karte hain.
+
+EmployeeDAOImpl aur AssetDAOImpl actual implementation provide karte hain.
+
+Isse code maintainable aur reusable ban jata hai.
+
+---
+
+## Validation
+
+Validation ka purpose invalid data ko database me jane se rokna hai.
+
+Employee validation me check kiya gaya:
+
+Name empty na ho
+
+Email empty na ho
+
+Department empty na ho
+
+Asset validation me check kiya gaya:
+
+Asset Name empty na ho
+
+Asset Type empty na ho
+
+Email uniqueness ke liye unique constraint use kiya gaya hai.
+
+Isse duplicate employee emails save nahi ho sakte.
+
+---
+
+## Create Employee
+
+CreateEmployeeDemo feature 1 implement karta hai.
+
+Isme Employee object create hota hai.
+
+DAO method call hota hai.
+
+Hibernate Employee object ko employees table me insert kar deta hai.
+
+Internally Hibernate INSERT query generate karta hai.
+
+---
+
+## Assign Asset
+
+AssignAssetDemo feature 2 implement karta hai.
+
+Sabse pehle employee fetch hota hai.
+
+Phir asset object create hota hai.
+
+Asset ko employee ke saath associate kiya jata hai.
+
+Uske baad asset save hota hai.
+
+Yahan Employee aur Asset relationship practically demonstrate hoti hai.
+
+---
+
+## Read Operations
+
+ReadEmployeeDemo feature 3 aur feature 4 implement karta hai.
+
+Feature 3 me saare employees display hote hain aur unke assigned assets ki count bhi show hoti hai.
+
+Feature 4 me specific employee display hota hai aur uske assigned assets ki complete list bhi show hoti hai.
+
+Isse relationship properly verify ho jati hai.
+
+---
+
+## Update Operations
+
+UpdateEmployeeDemo employee department update karta hai.
+
+Example:
+
+IT → Finance
+
+UpdateAssetDemo asset type update karta hai.
+
+Example:
+
+Mobile → Premium Mobile
+
+Hibernate internally UPDATE query generate karta hai.
+
+---
+
+## Delete Operations
+
+DeleteAssetDemo specific asset ko delete karta hai.
+
+DeleteEmployeeDemo employee ko delete karta hai.
+
+Employee delete hone par associated assets bhi automatically delete ho jate hain.
+
+Ye CascadeType.ALL ki wajah se possible hua.
+
+---
+
+## Why CascadeType.ALL?
+
+CascadeType.ALL ka matlab hai parent par perform hua operation child par bhi apply hoga.
+
+Mere project me:
+
+Employee = Parent
+
+Asset = Child
+
+Agar employee delete hoga to uske assets bhi automatically delete ho jayenge.
+
+Mujhe manually har asset delete nahi karna padta.
+
+Ye database consistency maintain karta hai.
+
+---
+
+## Why FetchType.EAGER?
+
+Employee details display karte waqt mujhe assets bhi saath me chahiye the.
+
+Agar assets baad me load hote to LazyInitializationException aa sakta tha.
+
+Isliye maine FetchType.EAGER use kiya taaki Employee load hote hi assets bhi load ho jayein.
+
+---
+
+## Session
+
+Session Hibernate aur database ke beech bridge ka kaam karta hai.
+
+Har CRUD operation Session ke through perform hota hai.
+
+Session open hota hai.
+
+Database operation perform hota hai.
+
+Session close ho jata hai.
+
+---
+
+## Transaction
+
+Transaction database consistency maintain karta hai.
+
+Flow:
+
+beginTransaction()
+
+↓
+
+CRUD Operation
+
+↓
+
+commit()
+
+Agar operation fail ho jaye:
+
+rollback()
+
+Transaction ensure karta hai ki half completed data database me save na ho.
+
+---
+
+## HQL
+
+HQL ka full form Hibernate Query Language hai.
+
+HQL entities par kaam karti hai, tables par nahi.
+
+Example:
+
+FROM Employee
+
+Yahan Employee entity ka naam hai, table ka nahi.
+
+Maine HQL use karke:
+
+All Employees Fetch
+
+Total Employees Count
+
+implement kiya hai.
+
+---
+
+## What I Learned
+
+Is project se maine Hibernate ORM ka practical implementation seekha.
+
+Maine entity mapping, OneToMany aur ManyToOne relationships, SessionFactory, Session, Transactions,
+HQL aur Cascade operations ko practically implement kiya.
+
+Maine samjha ki Hibernate Java objects ko database tables ke saath kaise map karta hai aur CRUD
+ operations ko kaise simplify karta hai.
+
+Is project ne mujhe real world enterprise applications ke architecture aur ORM concepts ki strong understanding di.
+
+---
+
